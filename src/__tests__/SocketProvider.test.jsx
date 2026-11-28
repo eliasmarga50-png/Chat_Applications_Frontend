@@ -269,6 +269,12 @@ describe("SocketProvider", () => {
       isAuthenticated: true,
     });
 
+    // Establish the socket in the provider's state first.
+    act(() => {
+      fakeSocket.connected = true;
+      fakeSocket.trigger("connect");
+    });
+
     act(() => {
       fakeSocket.io.trigger(
         "reconnect_error",
