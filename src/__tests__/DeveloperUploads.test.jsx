@@ -111,9 +111,7 @@ function createFile(
 
 function chooseFile(file) {
   fireEvent.change(
-    screen.getByRole("textbox", {
-      name: "Choose a file to upload",
-    }),
+    screen.getByLabelText("Choose a file to upload"),
     {
       target: {
         files: [file],
@@ -136,7 +134,7 @@ function createDeferredPromise() {
 
 describe("DeveloperUploads page", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
 
     useAuth.mockReturnValue({
       user: {
@@ -247,7 +245,11 @@ describe("DeveloperUploads page", () => {
     await screen.findByText("example.js");
 
     chooseFile(
-      createFile("malware.exe", "invalid", "application/octet-stream")
+      createFile(
+        "malware.exe",
+        "invalid",
+        "application/octet-stream"
+      )
     );
 
     expect(
