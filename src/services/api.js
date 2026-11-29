@@ -1,9 +1,5 @@
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL;
-
-if (!API_BASE_URL) {
-  throw new Error("VITE_API_URL is not configured.");
-}
+import { API_BASE_URL } from "../config/env";
 
 function createRequestHeaders(options = {}) {
   const headers = {
@@ -11,8 +7,6 @@ function createRequestHeaders(options = {}) {
     ...options.headers,
   };
 
-  // JSON requests should have a content type.
-  // File and Blob requests retain their supplied MIME type.
   if (
     options.body &&
     typeof options.body === "string"
@@ -54,7 +48,6 @@ async function createHttpError(response) {
   return error;
 }
 
-// Shared authenticated fetch for JSON, binary uploads, and downloads.
 export async function apiFetch(endpoint, options = {}) {
   const response = await fetch(
     `${API_BASE_URL}${endpoint}`,
@@ -73,7 +66,6 @@ export async function apiFetch(endpoint, options = {}) {
   return response;
 }
 
-// Existing application services use this helper for JSON responses.
 export async function apiRequest(endpoint, options = {}) {
   const response = await apiFetch(endpoint, options);
 
