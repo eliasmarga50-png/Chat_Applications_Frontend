@@ -460,8 +460,10 @@ describe("DeveloperUploads page", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText("new-file.js")
-    ).toBeInTheDocument();
+  screen.getByText("text/javascript", {
+    selector: "dd",
+  })
+).toBeInTheDocument();
 
     await waitFor(() => {
       expect(listUploads).toHaveBeenCalledTimes(2);
