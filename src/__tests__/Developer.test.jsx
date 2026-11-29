@@ -151,15 +151,20 @@ describe("Developer page", () => {
       screen.getByText("Hello from JavaScript!")
     ).toBeInTheDocument();
 
-    expect(screen.getByText("15 ms")).toBeInTheDocument();
+    expect(
+      screen.getByText(/Duration:\s*15 ms/)
+    ).toBeInTheDocument();
   });
 
   it("displays JavaScript runtime errors returned by the server", async () => {
+    const runtimeError =
+      "ReferenceError: unknownVariable is not defined";
+
     executeCode.mockResolvedValue({
       status: "error",
       stdout: "",
-      stderr: "ReferenceError: unknownVariable is not defined",
-      error: "ReferenceError: unknownVariable is not defined",
+      stderr: runtimeError,
+      error: runtimeError,
       durationMs: 8,
     });
 
@@ -178,9 +183,15 @@ describe("Developer page", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(
-        "ReferenceError: unknownVariable is not defined"
-      )
+      screen.getByText(runtimeError, {
+        selector: ".console-stderr",
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText(runtimeError, {
+        selector: ".console-error pre",
+      })
     ).toBeInTheDocument();
 
     expect(
@@ -189,11 +200,14 @@ describe("Developer page", () => {
   });
 
   it("displays an execution timeout returned by the server", async () => {
+    const timeoutError =
+      "Execution exceeded the time limit.";
+
     executeCode.mockResolvedValue({
       status: "timeout",
       stdout: "",
       stderr: "",
-      error: "Execution exceeded the time limit.",
+      error: timeoutError,
       durationMs: 5000,
     });
 
@@ -212,7 +226,15 @@ describe("Developer page", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText("Execution exceeded the time limit.")
+      screen.getByText(timeoutError, {
+        selector: ".execution-result-banner span",
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText(timeoutError, {
+        selector: ".console-error pre",
+      })
     ).toBeInTheDocument();
 
     expect(
