@@ -1,16 +1,15 @@
 
 import { io } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_API_URL;
-const ACK_TIMEOUT_MS = 8000;
+import { SOCKET_URL } from "../config/env";
 
-if (!SOCKET_URL) {
-  throw new Error("VITE_API_URL is not configured.");
-}
+const ACK_TIMEOUT_MS = 8000;
 
 export function createSocket(token) {
   if (!token) {
-    throw new Error("A JWT token is required to create a socket.");
+    throw new Error(
+      "A JWT token is required to create a socket."
+    );
   }
 
   return io(SOCKET_URL, {
@@ -30,7 +29,6 @@ export function createSocket(token) {
   });
 }
 
-// Wrap Socket.IO acknowledgement callbacks in a Promise.
 export function emitWithAck(
   socket,
   event,
@@ -54,6 +52,7 @@ export function emitWithAck(
               "The server did not acknowledge the event in time."
             )
           );
+
           return;
         }
 
@@ -68,6 +67,7 @@ export function emitWithAck(
             "SOCKET_EVENT_FAILED";
 
           reject(error);
+
           return;
         }
 
