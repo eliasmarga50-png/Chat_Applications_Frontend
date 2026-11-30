@@ -1,6 +1,8 @@
 
 import { API_BASE_URL } from "../config/env";
 
+export { API_BASE_URL };
+
 function createRequestHeaders(options = {}) {
   const headers = {
     Accept: "application/json",
