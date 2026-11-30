@@ -1,5 +1,11 @@
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 const { mockIo } = vi.hoisted(() => ({
   mockIo: vi.fn(),
@@ -15,18 +21,34 @@ describe("socketService", () => {
   beforeEach(async () => {
     vi.resetModules();
     vi.clearAllMocks();
-    vi.stubEnv("VITE_API_URL", "http://localhost:4000");
 
-    socketService = await import("../services/socketService");
+    vi.stubEnv(
+      "VITE_API_URL",
+      "http://localhost:4000"
+    );
+
+    vi.stubEnv(
+      "VITE_SOCKET_URL",
+      "http://localhost:4000"
+    );
+
+    socketService = await import(
+      "../services/socketService"
+    );
   });
 
   it("creates a socket with the configured server URL", () => {
-    const fakeSocket = { connected: false };
+    const fakeSocket = {
+      connected: false,
+    };
+
     mockIo.mockReturnValue(fakeSocket);
 
-    const result = socketService.createSocket("valid-jwt");
+    const result =
+      socketService.createSocket("valid-jwt");
 
     expect(result).toBe(fakeSocket);
+
     expect(mockIo).toHaveBeenCalledWith(
       "http://localhost:4000",
       expect.objectContaining({
@@ -56,7 +78,9 @@ describe("socketService", () => {
   });
 
   it("rejects socket creation without a JWT", () => {
-    expect(() => socketService.createSocket()).toThrow(
+    expect(() =>
+      socketService.createSocket()
+    ).toThrow(
       "A JWT token is required to create a socket."
     );
 
@@ -64,11 +88,19 @@ describe("socketService", () => {
   });
 
   it("rejects events when the socket is disconnected", async () => {
-    const socket = { connected: false };
+    const socket = {
+      connected: false,
+    };
 
     await expect(
-      socketService.emitWithAck(socket, "message:send", {})
-    ).rejects.toThrow("Socket is not connected.");
+      socketService.emitWithAck(
+        socket,
+        "message:send",
+        {}
+      )
+    ).rejects.toThrow(
+      "Socket is not connected."
+    );
   });
 
   it("resolves when the server acknowledges an event successfully", async () => {
@@ -89,14 +121,21 @@ describe("socketService", () => {
       socketService.emitWithAck(
         socket,
         "message:send",
-        { slug: "javascript", content: "Hello" }
+        {
+          slug: "javascript",
+          content: "Hello",
+        }
       )
     ).resolves.toEqual(response);
 
     expect(socket.timeout).toHaveBeenCalledWith(8000);
+
     expect(socket.emit).toHaveBeenCalledWith(
       "message:send",
-      { slug: "javascript", content: "Hello" },
+      {
+        slug: "javascript",
+        content: "Hello",
+      },
       expect.any(Function)
     );
   });
@@ -106,14 +145,21 @@ describe("socketService", () => {
       connected: true,
       timeout: vi.fn().mockReturnThis(),
       emit: vi.fn((event, payload, callback) => {
-        callback(new Error("ack timeout"), undefined);
+        callback(
+          new Error("ack timeout"),
+          undefined
+        );
       }),
     };
 
     await expect(
-      socketService.emitWithAck(socket, "room:join", {
-        slug: "javascript",
-      })
+      socketService.emitWithAck(
+        socket,
+        "room:join",
+        {
+          slug: "javascript",
+        }
+      )
     ).rejects.toThrow(
       "The server did not acknowledge the event in time."
     );
@@ -135,9 +181,13 @@ describe("socketService", () => {
     };
 
     await expect(
-      socketService.emitWithAck(socket, "room:join", {
-        slug: "unknown-room",
-      })
+      socketService.emitWithAck(
+        socket,
+        "room:join",
+        {
+          slug: "unknown-room",
+        }
+      )
     ).rejects.toMatchObject({
       message: "Room not found",
       code: "ROOM_NOT_FOUND",
@@ -149,24 +199,37 @@ describe("socketService", () => {
       connected: true,
       timeout: vi.fn().mockReturnThis(),
       emit: vi.fn((event, payload, callback) => {
-        callback(null, { ok: true });
+        callback(null, {
+          ok: true,
+        });
       }),
     };
 
-    await socketService.joinRoom(socket, "javascript");
-    await socketService.leaveRoom(socket, "javascript");
+    await socketService.joinRoom(
+      socket,
+      "javascript"
+    );
+
+    await socketService.leaveRoom(
+      socket,
+      "javascript"
+    );
 
     expect(socket.emit).toHaveBeenNthCalledWith(
       1,
       "room:join",
-      { slug: "javascript" },
+      {
+        slug: "javascript",
+      },
       expect.any(Function)
     );
 
     expect(socket.emit).toHaveBeenNthCalledWith(
       2,
       "room:leave",
-      { slug: "javascript" },
+      {
+        slug: "javascript",
+      },
       expect.any(Function)
     );
   });
@@ -176,7 +239,10 @@ describe("socketService", () => {
       connected: true,
       timeout: vi.fn().mockReturnThis(),
       emit: vi.fn((event, payload, callback) => {
-        callback(null, { ok: true, id: "message-123" });
+        callback(null, {
+          ok: true,
+          id: "message-123",
+        });
       }),
     };
 
@@ -201,7 +267,9 @@ describe("socketService", () => {
       connected: true,
       timeout: vi.fn().mockReturnThis(),
       emit: vi.fn((event, payload, callback) => {
-        callback(null, { ok: true });
+        callback(null, {
+          ok: true,
+        });
       }),
     };
 
@@ -220,14 +288,18 @@ describe("socketService", () => {
     expect(socket.emit).toHaveBeenNthCalledWith(
       1,
       "typing:start",
-      { slug: "javascript" },
+      {
+        slug: "javascript",
+      },
       expect.any(Function)
     );
 
     expect(socket.emit).toHaveBeenNthCalledWith(
       2,
       "typing:stop",
-      { slug: "javascript" },
+      {
+        slug: "javascript",
+      },
       expect.any(Function)
     );
   });
