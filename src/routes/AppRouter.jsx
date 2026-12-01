@@ -23,6 +23,10 @@ const Developer = lazy(() => import("../pages/Developer"));
 const DeveloperUploads = lazy(
   () => import("../pages/DeveloperUploads")
 );
+const Profile = lazy(() => import("../pages/Profile"));
+const ProfileSettings = lazy(
+  () => import("../pages/ProfileSettings")
+);
 const NotFound = lazy(() => import("../pages/NotFound"));
 
 function HomeRedirect() {
@@ -51,6 +55,14 @@ function RouteAccessibility() {
       {
         match: "/developer",
         title: "JavaScript Playground",
+      },
+      {
+        match: "/settings/profile",
+        title: "Profile Settings",
+      },
+      {
+        match: "/u/",
+        title: "Developer Profile",
       },
     ];
 
@@ -85,7 +97,11 @@ function RouteAccessibility() {
           ? "Registration page"
           : location.pathname.startsWith("/login")
             ? "Login page"
-            : "Page changed";
+            : location.pathname.startsWith("/settings/profile")
+              ? "Profile settings page"
+              : location.pathname.startsWith("/u/")
+                ? "Public profile page"
+                : "Page changed";
 
   return (
     <div
@@ -150,6 +166,11 @@ function AppRoutes() {
               element={<Register />}
             />
 
+            <Route
+              path="/u/:username"
+              element={<Profile />}
+            />
+
             <Route element={<ProtectedRoute />}>
               <Route
                 path="/chat"
@@ -169,6 +190,11 @@ function AppRoutes() {
               <Route
                 path="/developer/uploads"
                 element={<DeveloperUploads />}
+              />
+
+              <Route
+                path="/settings/profile"
+                element={<ProfileSettings />}
               />
             </Route>
 
