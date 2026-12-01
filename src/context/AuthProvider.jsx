@@ -101,6 +101,23 @@ export function AuthProvider({ children }) {
     clearSession();
   }, [clearSession]);
 
+  const updateUser = useCallback((updatedUser) => {
+    if (!updatedUser) return;
+
+    setSession((prev) => {
+      if (!prev.token) return prev;
+      const mergedUser = { ...prev.user, ...updatedUser };
+      sessionStorage.setItem(
+        "user",
+        JSON.stringify(mergedUser)
+      );
+      return {
+        ...prev,
+        user: mergedUser,
+      };
+    });
+  }, []);
+
   useEffect(() => {
     function handleUnauthorized() {
       clearSession();
@@ -130,8 +147,9 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateUser,
     }),
-    [session, loading, login, register, logout]
+    [session, loading, login, register, logout, updateUser]
   );
 
   return (
