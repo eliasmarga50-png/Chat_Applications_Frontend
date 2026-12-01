@@ -1,6 +1,8 @@
 
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useChat } from "../../hooks/useChat";
+import { resolveAvatarUrl } from "../../services/userService";
 
 function Navbar({ onOpenSidebar, onOpenRooms }) {
   const { user } = useAuth();
@@ -17,6 +19,8 @@ function Navbar({ onOpenSidebar, onOpenRooms }) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  const avatarSrc = resolveAvatarUrl(user?.avatarUrl);
 
   return (
     <header className="navbar">
@@ -75,9 +79,21 @@ function Navbar({ onOpenSidebar, onOpenRooms }) {
 
         <div className="navbar-divider" />
 
-        <div className="user-profile">
+        <Link
+          to="/settings/profile"
+          className="user-profile"
+          aria-label="Profile settings"
+        >
           <div className="avatar avatar-you">
-            {initials}
+            {avatarSrc ? (
+              <img
+                src={avatarSrc}
+                alt={`${displayName}'s avatar`}
+                className="avatar-image"
+              />
+            ) : (
+              initials
+            )}
           </div>
 
           <div className="profile-info">
@@ -91,7 +107,7 @@ function Navbar({ onOpenSidebar, onOpenRooms }) {
           </div>
 
           <span className="profile-menu">⌄</span>
-        </div>
+        </Link>
       </div>
     </header>
   );

@@ -42,6 +42,7 @@ function normalizeMessage(message, currentUsername) {
 
     username,
     displayName,
+    avatarUrl: sender.avatarUrl || "",
     initials,
 
     content,

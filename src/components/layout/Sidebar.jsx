@@ -1,11 +1,13 @@
 
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
 
 function Sidebar({
   isMobileOpen = false,
   onNavigate,
   onClose,
 }) {
+  const { user } = useAuth();
   const sidebarClass = [
     "sidebar",
     isMobileOpen ? "is-mobile-open" : "",
@@ -99,14 +101,29 @@ function Sidebar({
         </p>
 
         <nav className="sidebar-nav">
-          <a
-            href="#settings"
-            className="sidebar-link"
+          {user?.username && (
+            <NavLink
+              to={`/u/${user.username}`}
+              className={({ isActive }) =>
+                `sidebar-link ${isActive ? "active" : ""}`
+              }
+              onClick={onNavigate}
+            >
+              <span aria-hidden="true">◉</span>
+              My Profile
+            </NavLink>
+          )}
+
+          <NavLink
+            to="/settings/profile"
+            className={({ isActive }) =>
+              `sidebar-link ${isActive ? "active" : ""}`
+            }
             onClick={onNavigate}
           >
             <span aria-hidden="true">⚙</span>
             Settings
-          </a>
+          </NavLink>
 
           <a
             href="#help"

@@ -1,5 +1,7 @@
 
 import { memo } from "react";
+import { Link } from "react-router-dom";
+import { resolveAvatarUrl } from "../../services/userService";
 
 function MessageItem({ message, showHeader = true }) {
   const displayName =
@@ -25,6 +27,8 @@ function MessageItem({ message, showHeader = true }) {
     ? createdAt.toLocaleString()
     : "";
 
+  const avatarSrc = resolveAvatarUrl(message.avatarUrl);
+
   return (
     <article
       className={`message-item ${
@@ -42,7 +46,15 @@ function MessageItem({ message, showHeader = true }) {
           }`}
           aria-hidden="true"
         >
-          {initials}
+          {avatarSrc ? (
+            <img
+              src={avatarSrc}
+              alt=""
+              className="avatar-image"
+            />
+          ) : (
+            initials
+          )}
         </div>
       ) : (
         <div
@@ -54,9 +66,18 @@ function MessageItem({ message, showHeader = true }) {
       <div className="message-content">
         {showHeader && (
           <div className="message-meta">
-            <span className="message-author">
-              {displayName}
-            </span>
+            {message.username ? (
+              <Link
+                to={`/u/${message.username}`}
+                className="message-author message-author-link"
+              >
+                {displayName}
+              </Link>
+            ) : (
+              <span className="message-author">
+                {displayName}
+              </span>
+            )}
 
             {message.username && (
               <span className="message-username">
